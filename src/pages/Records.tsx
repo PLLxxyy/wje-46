@@ -305,7 +305,7 @@ export default function Records() {
                   </span>
                 </div>
                 <div className="space-y-3">
-                  {groupedRecords[date].map((record, index) => {
+                  {groupedRecords[date].map((record) => {
                     const book = getBookById(record.bookId);
                     const transport = TRANSPORT_OPTIONS.find(t => t.value === record.transport);
                     const Icon = transportIcons[record.transport];

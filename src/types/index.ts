@@ -71,6 +71,11 @@ export interface YearlyReport {
   totalDuration: number;
   totalRecords: number;
   totalBooks: number;
+  booksRead: {
+    book: Book;
+    pagesRead: number;
+    duration: number;
+  }[];
   finishedBooks: Book[];
   monthlyBreakdown: {
     month: number;

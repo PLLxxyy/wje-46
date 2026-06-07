@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Plus, Edit2, Trash2, X, Check, BookOpen, CheckCircle } from 'lucide-react';
 import { useStore } from '@/store/useStore';
 import { useStats } from '@/hooks/useStats';
-import { cn } from '@/lib/utils';
 import type { Book } from '@/types';
 
 export default function Books() {

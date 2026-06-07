@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Download, ChevronLeft, ChevronRight, Train, Bus, Car, Bike, Footprints, CircleDot, BookOpen, Clock, Flame, Trophy, Star, TrendingUp } from 'lucide-react';
 import { useStats } from '@/hooks/useStats';
 import { useStore } from '@/store/useStore';
-import { TRANSPORT_OPTIONS, formatDuration, getTransportInfo, getMonthName } from '@/utils';
+import { TRANSPORT_OPTIONS, getMonthName, formatDuration } from '@/utils';
 import type { TransportType } from '@/types';
 
 const transportIcons: Record<string, typeof Train> = {
@@ -100,6 +100,7 @@ export default function YearlyReport() {
                 </div>
                 <p className="text-4xl font-bold font-serif text-brown-700">{Math.round(report.totalDuration / 60)}</p>
                 <p className="text-sm text-brown-500">总小时数</p>
+                <p className="text-xs text-brown-400 mt-1">({formatDuration(report.totalDuration)})</p>
               </div>
               <div className="bg-white rounded-2xl p-6 shadow-soft text-center">
                 <div className="w-12 h-12 mx-auto mb-3 bg-brown-100 rounded-2xl flex items-center justify-center">
@@ -197,6 +198,65 @@ export default function YearlyReport() {
                 </div>
               </div>
             )}
+
+            <div className="bg-white rounded-2xl p-6 shadow-soft">
+              <h3 className="font-serif text-lg font-semibold text-brown-700 mb-4 flex items-center gap-2">
+                <BookOpen className="w-5 h-5 text-brown-500" />
+                年度完整书单 ({report.booksRead.length}本)
+              </h3>
+              <div className="space-y-3">
+                {report.booksRead.map((item, index) => (
+                  <div
+                    key={item.book.id}
+                    className="bg-cream-50 rounded-xl p-4 hover:bg-cream-100 transition-colors animate-slide-up"
+                    style={{ animationDelay: `${index * 50}ms` }}
+                  >
+                    <div className="flex items-start gap-4">
+                      <div
+                        className="w-14 h-20 rounded-lg flex items-center justify-center text-white font-serif text-2xl shadow-soft flex-shrink-0"
+                        style={{ backgroundColor: item.book.color }}
+                      >
+                        {item.book.title.charAt(0)}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h4 className="font-medium text-brown-700 truncate">{item.book.title}</h4>
+                        <p className="text-sm text-brown-500">{item.book.author}</p>
+                        <div className="mt-2 flex items-center gap-4">
+                          <div className="flex items-center gap-1">
+                            <BookOpen className="w-4 h-4 text-green-500" />
+                            <span className="text-sm text-brown-600 font-medium">{item.pagesRead} 页</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <Clock className="w-4 h-4 text-orange-500" />
+                            <span className="text-sm text-brown-600">{formatDuration(item.duration)}</span>
+                          </div>
+                          <div className="ml-auto">
+                            <span className="text-xs bg-cream-200 text-brown-600 px-2 py-1 rounded-md">
+                              {Math.round((item.pagesRead / item.book.totalPages) * 100)}%
+                            </span>
+                          </div>
+                        </div>
+                        <div className="mt-2 h-1.5 bg-cream-200 rounded-full overflow-hidden">
+                          <div
+                            className="h-full rounded-full transition-all duration-700 ease-out"
+                            style={{
+                              width: `${Math.min(100, (item.pagesRead / item.book.totalPages) * 100)}%`,
+                              backgroundColor: item.book.color,
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-4 pt-4 border-t border-cream-200 text-center">
+                <p className="text-sm text-brown-500">
+                  年度合计：<span className="font-bold text-brown-700">{report.totalPages}</span> 页 · 
+                  <span className="font-bold text-brown-700"> {formatDuration(report.totalDuration)}</span>
+                </p>
+              </div>
+            </div>
 
             {report.finishedBooks.length > 0 && (
               <div className="bg-white rounded-2xl p-6 shadow-soft">

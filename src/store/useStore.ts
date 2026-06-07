@@ -41,6 +41,57 @@ const defaultStreak: StreakInfo = {
   todayRead: false,
 };
 
+const recalculateStreak = (records: CommuteRecord[]): StreakInfo => {
+  const today = getTodayStr();
+  const uniqueDates = Array.from(new Set(records.map(r => r.date))).sort((a, b) => b.localeCompare(a));
+  
+  if (uniqueDates.length === 0) {
+    return { ...defaultStreak };
+  }
+
+  const todayRead = uniqueDates.some(d => isSameDay(d, today));
+  const lastReadDate = uniqueDates[0];
+
+  let currentStreak = 0;
+  let longestStreak = 0;
+  let tempStreak = 0;
+  let prevDate: string | null = null;
+
+  const sortedDatesAsc = [...uniqueDates].sort();
+  
+  for (const date of sortedDatesAsc) {
+    if (!prevDate) {
+      tempStreak = 1;
+    } else if (isConsecutiveDay(date, prevDate)) {
+      tempStreak++;
+    } else if (isSameDay(date, prevDate)) {
+      // 同一天，不改变
+    } else {
+      tempStreak = 1;
+    }
+    longestStreak = Math.max(longestStreak, tempStreak);
+    prevDate = date;
+  }
+
+  const lastRead = new Date(lastReadDate);
+  const todayDate = new Date(today);
+  const diffTime = todayDate.getTime() - lastRead.getTime();
+  const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
+
+  if (diffDays === 0 || diffDays === 1) {
+    currentStreak = tempStreak;
+  } else {
+    currentStreak = 0;
+  }
+
+  return {
+    currentStreak,
+    longestStreak,
+    lastReadDate,
+    todayRead,
+  };
+};
+
 export const useStore = create<AppState>((set, get) => ({
   books: [],
   records: [],
@@ -49,15 +100,14 @@ export const useStore = create<AppState>((set, get) => ({
   init: () => {
     const books = loadFromStorage<Book[]>(STORAGE_KEYS.BOOKS, []);
     const records = loadFromStorage<CommuteRecord[]>(STORAGE_KEYS.RECORDS, []);
-    const streak = loadFromStorage<StreakInfo>(STORAGE_KEYS.STREAK, defaultStreak);
     
-    const today = getTodayStr();
-    const todayRead = records.some(r => isSameDay(r.date, today));
+    const streak = recalculateStreak(records);
+    saveToStorage(STORAGE_KEYS.STREAK, streak);
     
     set({
       books,
       records,
-      streak: { ...streak, todayRead },
+      streak,
     });
   },
 
@@ -117,7 +167,7 @@ export const useStore = create<AppState>((set, get) => ({
   updateStreakOnAdd: (recordDate) => {
     const today = getTodayStr();
     const { streak } = get();
-    let newStreak = { ...streak };
+    const newStreak = { ...streak };
 
     if (isSameDay(recordDate, today)) {
       newStreak.todayRead = true;
@@ -127,6 +177,7 @@ export const useStore = create<AppState>((set, get) => ({
       newStreak.currentStreak = 1;
       newStreak.longestStreak = 1;
     } else if (isSameDay(recordDate, streak.lastReadDate)) {
+      // 同一天打卡，不改变连续天数
     } else if (isConsecutiveDay(recordDate, streak.lastReadDate)) {
       newStreak.currentStreak = streak.currentStreak + 1;
       if (newStreak.currentStreak > streak.longestStreak) {

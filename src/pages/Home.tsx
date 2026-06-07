@@ -2,13 +2,12 @@ import { NavLink } from 'react-router-dom';
 import { Flame, BookOpen, Clock, Train, CheckCircle2, Plus, TrendingUp } from 'lucide-react';
 import { useStore } from '@/store/useStore';
 import { useStats } from '@/hooks/useStats';
-import { formatDuration, getTransportInfo, getTodayStr } from '@/utils';
+import { formatDuration, getTransportInfo } from '@/utils';
 import { cn } from '@/lib/utils';
 
 export default function Home() {
   const { books, streak } = useStore();
   const { readingStats, booksProgress } = useStats();
-  const todayStr = getTodayStr();
 
   const readingBooks = books.filter(b => b.status === 'reading');
 

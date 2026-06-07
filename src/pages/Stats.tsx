@@ -2,7 +2,6 @@ import { Train, Bus, Car, Bike, Footprints, CircleDot, BookOpen, Clock, Trending
 import { useStore } from '@/store/useStore';
 import { useStats } from '@/hooks/useStats';
 import { TRANSPORT_OPTIONS, formatDuration } from '@/utils';
-import { cn } from '@/lib/utils';
 import type { TransportType } from '@/types';
 
 const transportIcons: Record<string, typeof Train> = {

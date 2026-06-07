@@ -148,16 +148,29 @@ export const useStats = () => {
       });
     }
 
-    const bookStats = new Map<string, number>();
+    const bookStats = new Map<string, { pagesRead: number; duration: number }>();
     yearRecords.forEach(r => {
-      bookStats.set(r.bookId, (bookStats.get(r.bookId) || 0) + r.pagesRead);
+      const existing = bookStats.get(r.bookId) || { pagesRead: 0, duration: 0 };
+      bookStats.set(r.bookId, {
+        pagesRead: existing.pagesRead + r.pagesRead,
+        duration: existing.duration + r.duration,
+      });
     });
+
+    const booksRead = Array.from(bookStats.entries())
+      .map(([bookId, stats]) => ({
+        book: books.find(b => b.id === bookId)!,
+        pagesRead: stats.pagesRead,
+        duration: stats.duration,
+      }))
+      .filter(item => item.book)
+      .sort((a, b) => b.pagesRead - a.pagesRead);
 
     let topBookId = '';
     let topPages = 0;
-    bookStats.forEach((pages, bookId) => {
-      if (pages > topPages) {
-        topPages = pages;
+    bookStats.forEach((stats, bookId) => {
+      if (stats.pagesRead > topPages) {
+        topPages = stats.pagesRead;
         topBookId = bookId;
       }
     });
@@ -186,7 +199,8 @@ export const useStats = () => {
       totalPages,
       totalDuration,
       totalRecords: yearRecords.length,
-      totalBooks: new Set(yearRecords.map(r => r.bookId)).size,
+      totalBooks: booksRead.length,
+      booksRead,
       finishedBooks,
       monthlyBreakdown,
       topBook: {
